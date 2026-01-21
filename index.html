@@ -2,493 +2,280 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>مدير مصاريف المنزل</title>
-    <!-- Tailwind CSS for styling -->
+    
+    <!-- إعدادات الأيقونة للآيفون (Apple Touch Icon) -->
+    <!-- يمكنك تغيير هذا الرابط برابط صورتك الخاصة -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2344/2344132.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مصاريف البيت">
+
+    <!-- Manifest لإعدادات الأيقونة في أندرويد ومتصفح كروم -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogItmF2LXYp9ix2YrZgSDYp9mE2YXZhtiW2YQiLAogICJzaG9ydF9uYW1lIjogItmF2LXYp9ix2YrZgSIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMjU2M2ViIiwKICAidGhlbWVfY29sb3IiOiAiIzI1NjNlYiIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImh0dHBzOi8vY2RuLWljb25zLXBuZy5mbGF0aWNvbi5jb20vNTEyLzIzNDQvMjM0NDEzMi5wbmciLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0KICBdCn0=">
+
+    <!-- Tailwind & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;600;700&display=swap');
-        
         body {
             font-family: 'Noto Sans Arabic', sans-serif;
             background-color: #f8fafc;
+            user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
-
         .card {
             background: white;
-            border-radius: 1rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
         }
-
-        .safe-area-bottom {
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        /* Custom Checkbox Style */
-        .custom-checkbox:checked {
-            background-color: #3b82f6;
-        }
-
-        /* Hide Scrollbar */
-        ::-webkit-scrollbar {
-            display: none;
-        }
+        .ios-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        .ios-top { padding-top: env(safe-area-inset-top); }
     </style>
 </head>
-<body class="safe-area-bottom">
+<body class="ios-bottom ios-top">
 
-    <!-- Navigation Tab -->
-    <nav class="bg-blue-600 text-white p-4 sticky top-0 z-50 shadow-md">
-        <div class="flex justify-between items-center max-w-lg mx-auto">
-            <h1 class="text-xl font-bold flex items-center gap-2">
-                <i data-lucide="home"></i>
-                مصاريف المنزل
-            </h1>
-            <button onclick="toggleView('people')" class="bg-blue-700 p-2 rounded-full hover:bg-blue-800 transition">
-                <i data-lucide="users"></i>
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-6 pb-12 rounded-b-[2.5rem] shadow-xl">
+        <div class="max-w-lg mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">مصاريف البيت</h1>
+                <p class="text-blue-100 text-sm opacity-80" id="date-display"></p>
+            </div>
+            <button onclick="openModal('people-modal')" class="bg-white/20 p-3 rounded-2xl backdrop-blur-md">
+                <i data-lucide="users" class="w-6 h-6"></i>
             </button>
         </div>
-    </nav>
-
-    <main class="max-w-lg mx-auto p-4 mb-20">
         
-        <!-- Dashboard Summary -->
-        <div id="summary-section" class="card p-6 mb-6 bg-gradient-to-br from-blue-500 to-blue-700 text-white">
-            <p class="text-blue-100 text-sm">إجمالي المصاريف هذا الشهر</p>
-            <h2 id="total-expenses" class="text-3xl font-bold mt-1">0.00 ₪</h2>
-            <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-blue-400/30 text-center">
-                <div>
-                    <p class="text-xs text-blue-100">عدد الفواتير</p>
-                    <p id="bill-count" class="font-bold text-lg">0</p>
-                </div>
-                <div>
-                    <p class="text-xs text-blue-100">عدد الأشخاص</p>
-                    <p id="people-count" class="font-bold text-lg">0</p>
-                </div>
+        <div class="max-w-lg mx-auto mt-8 bg-white/10 p-5 rounded-3xl border border-white/20">
+            <p class="text-blue-100 text-xs mb-1 uppercase tracking-wider">إجمالي المصاريف</p>
+            <div class="flex items-baseline gap-2">
+                <span id="total-amount" class="text-4xl font-black">0.00</span>
+                <span class="text-xl">₪</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto p-4 -mt-6 space-y-6 pb-28">
+        
+        <!-- قسم المقاصة الذكية -->
+        <div id="clearing-section" class="hidden animate-pulse">
+            <div class="bg-amber-50 border border-amber-100 p-5 rounded-[1.5rem] shadow-sm">
+                <h3 class="text-amber-800 font-bold mb-3 flex items-center gap-2">
+                    <i data-lucide="zap" class="w-5 h-5 fill-amber-500 text-amber-500"></i>
+                    تسوية الديون المقترحة
+                </h3>
+                <div id="clearing-list" class="space-y-2"></div>
             </div>
         </div>
 
-        <!-- Section: Settlements (Smart Clearing) -->
-        <div id="settlements-card" class="card p-4 mb-6 hidden">
-            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
-                <i data-lucide="sparkles" class="text-yellow-500"></i>
-                مقترحات تسوية الديون
+        <!-- الأرصدة -->
+        <section>
+            <h3 class="text-slate-800 font-bold mb-4 flex items-center gap-2 px-2">
+                <i data-lucide="layout-grid" class="text-blue-600 w-5 h-5"></i>
+                حالة أرصدة السكان
             </h3>
-            <div id="clearing-list" class="space-y-2 text-sm">
-                <!-- Transactions will be injected here -->
-            </div>
-        </div>
+            <div id="balances-list" class="space-y-3"></div>
+        </section>
 
-        <!-- Section: Debt Status Per Person -->
-        <div class="mb-6">
-            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2 px-1">
-                <i data-lucide="bar-chart-3" class="text-blue-600"></i>
-                حالة الأرصدة
-            </h3>
-            <div id="balances-list" class="grid grid-cols-1 gap-3">
-                <!-- Balance cards will be injected here -->
+        <!-- سجل العمليات -->
+        <section>
+            <div class="flex justify-between items-center mb-4 px-2">
+                <h3 class="text-slate-800 font-bold flex items-center gap-2">
+                    <i data-lucide="clock" class="text-blue-600 w-5 h-5"></i>
+                    آخر الفواتير
+                </h3>
+                <button onclick="clearAllData()" class="text-xs text-red-400 font-medium">مسح الكل</button>
             </div>
-        </div>
-
-        <!-- Section: Recent Expenses List -->
-        <div class="mb-6">
-            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2 px-1">
-                <i data-lucide="receipt" class="text-blue-600"></i>
-                سجل المصاريف
-            </h3>
-            <div id="expenses-list" class="space-y-3">
-                <!-- Expense items injected here -->
-            </div>
-        </div>
+            <div id="history-list" class="space-y-3"></div>
+        </section>
 
     </main>
 
-    <!-- Floating Action Button for Adding Expense -->
-    <button onclick="openModal('expense-modal')" class="fixed bottom-6 left-6 bg-blue-600 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center hover:bg-blue-700 transition-transform active:scale-90 z-40">
-        <i data-lucide="plus"></i>
-    </button>
+    <!-- الزر العائم للإضافة -->
+    <div class="fixed bottom-8 left-0 right-0 flex justify-center px-6">
+        <button onclick="openModal('expense-modal')" class="w-full max-w-xs bg-blue-600 text-white py-4 rounded-2xl shadow-2xl shadow-blue-400/40 flex items-center justify-center gap-3 font-bold text-lg active:scale-95 transition-transform">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+            أضف فاتورة جديدة
+        </button>
+    </div>
 
-    <!-- Modal: Add Person -->
-    <div id="people-modal" class="fixed inset-0 bg-black/50 hidden z-[60] p-4 flex items-center justify-center">
-        <div class="card w-full max-w-md p-6 animate-in slide-in-from-bottom duration-300">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold">إدارة سكان المنزل</h3>
-                <button onclick="closeModal('people-modal')" class="text-gray-400"><i data-lucide="x"></i></button>
+    <!-- Modal: إدارة السكان -->
+    <div id="people-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[2rem] p-6 shadow-2xl transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">إدارة سكان البيت</h3>
+                <button onclick="closeModal('people-modal')" class="p-2 bg-slate-100 rounded-full text-slate-400"><i data-lucide="x"></i></button>
             </div>
-            <div class="flex gap-2 mb-4">
-                <input type="text" id="person-name" placeholder="اسم الشخص" class="flex-1 border rounded-lg p-2 outline-none focus:border-blue-500">
-                <button onclick="addPerson()" class="bg-blue-600 text-white px-4 py-2 rounded-lg">إضافة</button>
+            <div class="flex gap-2 mb-6">
+                <input type="text" id="p-name" placeholder="اسم الساكن..." class="flex-1 bg-slate-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="addPerson()" class="bg-blue-600 text-white px-6 rounded-2xl font-bold">إضافة</button>
             </div>
-            <div id="modal-people-list" class="max-h-60 overflow-y-auto space-y-2">
-                <!-- People list in modal -->
-            </div>
+            <div id="people-list-modal" class="space-y-2 max-h-60 overflow-y-auto"></div>
         </div>
     </div>
 
-    <!-- Modal: Add Expense -->
-    <div id="expense-modal" class="fixed inset-0 bg-black/50 hidden z-[60] p-4 flex items-center justify-center overflow-y-auto">
-        <div class="card w-full max-w-md p-6 mt-20 mb-20">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-gray-800">إضافة فاتورة جديدة</h3>
-                <button onclick="closeModal('expense-modal')" class="text-gray-400"><i data-lucide="x"></i></button>
+    <!-- Modal: إضافة فاتورة -->
+    <div id="expense-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[2rem] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">تفاصيل الفاتورة</h3>
+                <button onclick="closeModal('expense-modal')" class="p-2 bg-slate-100 rounded-full text-slate-400"><i data-lucide="x"></i></button>
             </div>
-            
             <div class="space-y-4">
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">وصف المصروف</label>
-                    <input type="text" id="exp-desc" placeholder="مثلاً: فاتورة الكهرباء، مشتريات..." class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="e-desc" placeholder="وصف الفاتورة (كهرباء، ماء...)" class="w-full bg-slate-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-blue-500">
+                <div class="flex gap-4">
+                    <input type="number" id="e-amount" placeholder="المبلغ" class="w-1/2 bg-slate-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+                    <select id="e-payer" class="w-1/2 bg-slate-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-blue-500"></select>
                 </div>
                 <div>
-                    <label class="block text-sm text-gray-600 mb-1">المبلغ (₪)</label>
-                    <input type="number" id="exp-amount" placeholder="0.00" class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 text-lg font-bold">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">من دفع؟</label>
-                    <select id="exp-payer" class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                        <!-- Options filled by JS -->
-                    </select>
-                </div>
-                <div>
-                    <div class="flex justify-between items-center mb-2">
-                        <label class="block text-sm text-gray-600">يُشارك في هذا المصروف:</label>
-                        <button onclick="selectAllParticipants(true)" class="text-blue-600 text-xs font-bold">تحديد الكل</button>
+                    <div class="flex justify-between items-center mb-2 px-1">
+                        <label class="text-sm font-bold text-slate-500">مشاركة مع:</label>
+                        <button onclick="selectAll(true)" class="text-xs text-blue-600 font-bold">تحديد الكل</button>
                     </div>
-                    <div id="participants-list" class="grid grid-cols-2 gap-2 border rounded-lg p-3 max-h-40 overflow-y-auto">
-                        <!-- Checkboxes filled by JS -->
-                    </div>
+                    <div id="participants-grid" class="grid grid-cols-2 gap-2"></div>
                 </div>
-                <button onclick="saveExpense()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg active:scale-95 transition">حفظ المصروف</button>
+                <button onclick="saveExpense()" class="w-full bg-blue-600 text-white py-5 rounded-3xl font-bold text-xl mt-4">حفظ البيانات</button>
             </div>
         </div>
     </div>
 
     <script>
-        // State Management
-        let appData = {
-            people: [],
-            expenses: []
-        };
+        let db = JSON.parse(localStorage.getItem('house_v3')) || { people: [], logs: [] };
 
-        // Load data from LocalStorage on Startup
-        function loadData() {
-            const saved = localStorage.getItem('home_expenses_data');
-            if (saved) {
-                appData = JSON.parse(saved);
+        function updateUI() {
+            localStorage.setItem('house_v3', JSON.stringify(db));
+            
+            // حساب الإجمالي
+            const total = db.logs.reduce((s, e) => s + e.amount, 0);
+            document.getElementById('total-amount').innerText = total.toLocaleString();
+
+            // حساب الأرصدة
+            const balances = {};
+            db.people.forEach(p => balances[p.id] = 0);
+            db.logs.forEach(log => {
+                balances[log.payerId] += log.amount;
+                const share = log.amount / log.pIds.length;
+                log.pIds.forEach(id => balances[id] -= share);
+            });
+
+            // رندر الأرصدة
+            const bList = document.getElementById('balances-list');
+            bList.innerHTML = db.people.map(p => {
+                const b = balances[p.id] || 0;
+                return `
+                    <div class="card p-4 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center font-bold text-lg">${p.name[0]}</div>
+                            <div>
+                                <p class="font-bold text-slate-800">${p.name}</p>
+                                <p class="text-[10px] text-slate-400">${b >= 0 ? 'له مستحقات' : 'عليه ديون'}</p>
+                            </div>
+                        </div>
+                        <div class="text-left">
+                            <p class="font-black text-lg ${b >= 0 ? 'text-green-600' : 'text-red-500'}">
+                                ${b >= 0 ? '+' : ''}${b.toFixed(2)} ₪
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // رندر المقاصة
+            renderClearing(balances);
+
+            // رندر السجل
+            document.getElementById('history-list').innerHTML = db.logs.slice().reverse().map(l => `
+                <div class="card p-4 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-slate-700">${l.desc}</p>
+                        <p class="text-[10px] text-slate-400">دفعها ${db.people.find(p=>p.id==l.payerId)?.name}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-slate-500">${l.amount} ₪</span>
+                        <button onclick="delExp('${l.id}')" class="text-slate-300"><i data-lucide="trash" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            // تحديث الخيارات
+            const sel = document.getElementById('e-payer');
+            sel.innerHTML = db.people.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            
+            document.getElementById('participants-grid').innerHTML = db.people.map(p => `
+                <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-2xl cursor-pointer">
+                    <input type="checkbox" value="${p.id}" class="p-check w-5 h-5 accent-blue-600">
+                    <span class="text-sm font-medium">${p.name}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('people-list-modal').innerHTML = db.people.map(p => `
+                <div class="flex justify-between items-center bg-slate-50 p-3 rounded-2xl">
+                    <span class="font-bold">${p.name}</span>
+                    <button onclick="delPerson('${p.id}')" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderClearing(balances) {
+            const debtors = [], creditors = [];
+            for (let id in balances) {
+                if (balances[id] < -0.1) debtors.push({id, amt: Math.abs(balances[id])});
+                else if (balances[id] > 0.1) creditors.push({id, amt: balances[id]});
             }
-            renderAll();
-        }
 
-        function saveData() {
-            localStorage.setItem('home_expenses_data', JSON.stringify(appData));
-            renderAll();
-        }
+            const list = document.getElementById('clearing-list');
+            const sec = document.getElementById('clearing-section');
+            list.innerHTML = '';
 
-        // --- Core Functions ---
+            if (debtors.length === 0) { sec.classList.add('hidden'); return; }
+            sec.classList.remove('hidden');
+
+            while (debtors.length && creditors.length) {
+                const d = debtors[0], c = creditors[0];
+                const v = Math.min(d.amt, c.amt);
+                list.innerHTML += `
+                    <div class="text-sm text-amber-900 bg-white/60 p-2 rounded-xl border border-amber-200/50">
+                        <b>${db.people.find(p=>p.id==d.id).name}</b> ➔ <b>${db.people.find(p=>p.id==c.id).name}</b> : <span class="font-bold">${v.toFixed(2)} ₪</span>
+                    </div>
+                `;
+                d.amt -= v; c.amt -= v;
+                if (d.amt < 0.1) debtors.shift();
+                if (c.amt < 0.1) creditors.shift();
+            }
+        }
 
         function addPerson() {
-            const input = document.getElementById('person-name');
-            const name = input.value.trim();
-            if (name) {
-                appData.people.push({
-                    id: Date.now().toString(),
-                    name: name
-                });
-                input.value = '';
-                saveData();
-            }
-        }
-
-        function removePerson(id) {
-            // Check if person is in any expense
-            const isInExpense = appData.expenses.some(e => e.payerId === id || e.participantIds.includes(id));
-            if (isInExpense) {
-                alert("لا يمكن حذف هذا الشخص لأنه مرتبط بمصاريف سابقة. قم بحذف مصاريفه أولاً.");
-                return;
-            }
-            appData.people = appData.people.filter(p => p.id !== id);
-            saveData();
+            const n = document.getElementById('p-name').value.trim();
+            if (n) { db.people.push({id: Date.now().toString(), name: n}); updateUI(); document.getElementById('p-name').value=''; }
         }
 
         function saveExpense() {
-            const desc = document.getElementById('exp-desc').value.trim();
-            const amount = parseFloat(document.getElementById('exp-amount').value);
-            const payerId = document.getElementById('exp-payer').value;
-            const participantIds = Array.from(document.querySelectorAll('.participant-checkbox:checked')).map(cb => cb.value);
+            const desc = document.getElementById('e-desc').value;
+            const amt = parseFloat(document.getElementById('e-amount').value);
+            const payer = document.getElementById('e-payer').value;
+            const pIds = Array.from(document.querySelectorAll('.p-check:checked')).map(c => c.value);
 
-            if (!desc || isNaN(amount) || amount <= 0 || !payerId || participantIds.length === 0) {
-                alert("يرجى تعبئة كافة الحقول بشكل صحيح واختيار مشارك واحد على الأقل.");
-                return;
+            if (desc && amt && pIds.length) {
+                db.logs.push({id: Date.now().toString(), desc, amount: amt, payerId: payer, pIds});
+                updateUI(); closeModal('expense-modal');
+                document.getElementById('e-desc').value=''; document.getElementById('e-amount').value='';
             }
-
-            const expense = {
-                id: Date.now().toString(),
-                desc,
-                amount,
-                payerId,
-                participantIds,
-                date: new Date().toISOString()
-            };
-
-            appData.expenses.push(expense);
-            closeModal('expense-modal');
-            
-            // Reset form
-            document.getElementById('exp-desc').value = '';
-            document.getElementById('exp-amount').value = '';
-            
-            saveData();
         }
 
-        function deleteExpense(id) {
-            appData.expenses = appData.expenses.filter(e => e.id !== id);
-            saveData();
-        }
+        function delExp(id) { db.logs = db.logs.filter(l => l.id != id); updateUI(); }
+        function delPerson(id) { db.people = db.people.filter(p => p.id != id); updateUI(); }
+        function clearAllData() { if(confirm('هل أنت متأكد من مسح جميع البيانات؟')) { db = {people:[], logs:[]}; updateUI(); } }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function selectAll(v) { document.querySelectorAll('.p-check').forEach(c => c.checked = v); }
 
-        // --- Calculations & Logic ---
-
-        function calculateBalances() {
-            const balances = {};
-            appData.people.forEach(p => balances[p.id] = 0);
-
-            appData.expenses.forEach(exp => {
-                const share = exp.amount / exp.participantIds.length;
-                
-                // Add to payer (Money they are owed)
-                balances[exp.payerId] += exp.amount;
-
-                // Subtract from each participant (Money they owe)
-                exp.participantIds.forEach(pId => {
-                    balances[pId] -= share;
-                });
-            });
-
-            return balances;
-        }
-
-        function getSmartSettlements(balances) {
-            // Debt Simplification Algorithm
-            let debtors = [];
-            let creditors = [];
-
-            for (let id in balances) {
-                const amount = parseFloat(balances[id].toFixed(2));
-                if (amount < -0.01) debtors.push({ id, amount: Math.abs(amount) });
-                else if (amount > 0.01) creditors.push({ id, amount: amount });
-            }
-
-            const transactions = [];
-            let i = 0, j = 0;
-
-            while (i < debtors.length && j < creditors.length) {
-                const debtor = debtors[i];
-                const creditor = creditors[j];
-                const amount = Math.min(debtor.amount, creditor.amount);
-
-                transactions.push({
-                    from: debtor.id,
-                    to: creditor.id,
-                    amount: amount
-                });
-
-                debtor.amount -= amount;
-                creditor.amount -= amount;
-
-                if (debtor.amount < 0.01) i++;
-                if (creditor.amount < 0.01) j++;
-            }
-
-            return transactions;
-        }
-
-        // --- Rendering UI ---
-
-        function renderAll() {
-            renderSummary();
-            renderBalances();
-            renderExpensesList();
-            renderClearing();
-            updateModalSelects();
-            lucide.createIcons();
-        }
-
-        function renderSummary() {
-            const total = appData.expenses.reduce((sum, e) => sum + e.amount, 0);
-            document.getElementById('total-expenses').innerText = total.toLocaleString() + ' ₪';
-            document.getElementById('bill-count').innerText = appData.expenses.length;
-            document.getElementById('people-count').innerText = appData.people.length;
-        }
-
-        function renderBalances() {
-            const balances = calculateBalances();
-            const list = document.getElementById('balances-list');
-            list.innerHTML = '';
-
-            appData.people.forEach(person => {
-                const bal = balances[person.id] || 0;
-                const isPositive = bal >= 0;
-                
-                const card = document.createElement('div');
-                card.className = 'card p-4 flex justify-between items-center border-r-4 ' + (isPositive ? 'border-green-500' : 'border-red-500');
-                card.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-blue-600 font-bold">
-                            ${person.name.charAt(0)}
-                        </div>
-                        <div>
-                            <p class="font-bold text-gray-800">${person.name}</p>
-                            <p class="text-xs text-gray-500">${isPositive ? 'يستحق' : 'مطلوب منه'}</p>
-                        </div>
-                    </div>
-                    <div class="text-left">
-                        <p class="text-lg font-bold ${isPositive ? 'text-green-600' : 'text-red-600'}">
-                            ${Math.abs(bal).toFixed(2)} ₪
-                        </p>
-                    </div>
-                `;
-                list.appendChild(card);
-            });
-        }
-
-        function renderClearing() {
-            const balances = calculateBalances();
-            const transactions = getSmartSettlements(balances);
-            const list = document.getElementById('clearing-list');
-            const card = document.getElementById('settlements-card');
-
-            if (transactions.length === 0) {
-                card.classList.add('hidden');
-                return;
-            }
-
-            card.classList.remove('hidden');
-            list.innerHTML = '';
-            
-            transactions.forEach(tx => {
-                const fromName = appData.people.find(p => p.id === tx.from)?.name;
-                const toName = appData.people.find(p => p.id === tx.to)?.name;
-                
-                const div = document.createElement('div');
-                div.className = 'bg-blue-50 p-3 rounded-lg flex items-center gap-2 text-blue-800 border border-blue-100';
-                div.innerHTML = `
-                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-                    على <span class="font-bold">${fromName}</span> دفع <span class="font-bold underline text-blue-900">${tx.amount.toFixed(2)} ₪</span> لـ <span class="font-bold">${toName}</span>
-                `;
-                list.appendChild(div);
-            });
-            lucide.createIcons();
-        }
-
-        function renderExpensesList() {
-            const list = document.getElementById('expenses-list');
-            list.innerHTML = '';
-            
-            [...appData.expenses].reverse().forEach(exp => {
-                const payer = appData.people.find(p => p.id === exp.payerId)?.name || 'غير معروف';
-                const div = document.createElement('div');
-                div.className = 'card p-4 flex justify-between items-center';
-                div.innerHTML = `
-                    <div class="flex-1">
-                        <div class="flex items-center gap-2">
-                            <h4 class="font-bold text-gray-800">${exp.desc}</h4>
-                            <span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-500">${new Date(exp.date).toLocaleDateString('ar-EG')}</span>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-1">دفعها <span class="text-blue-600 font-medium">${payer}</span> لـ ${exp.participantIds.length} أشخاص</p>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <p class="font-bold text-gray-700">${exp.amount.toFixed(2)} ₪</p>
-                        <button onclick="deleteExpense('${exp.id}')" class="text-red-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </div>
-                `;
-                list.appendChild(div);
-            });
-            lucide.createIcons();
-        }
-
-        function updateModalSelects() {
-            // Update Payers Select
-            const payerSelect = document.getElementById('exp-payer');
-            payerSelect.innerHTML = '<option value="" disabled selected>اختر الشخص</option>';
-            appData.people.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.innerText = p.name;
-                payerSelect.appendChild(opt);
-            });
-
-            // Update Participants Checkboxes
-            const participantsDiv = document.getElementById('participants-list');
-            participantsDiv.innerHTML = '';
-            appData.people.forEach(p => {
-                const label = document.createElement('label');
-                label.className = 'flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer text-sm';
-                label.innerHTML = `
-                    <input type="checkbox" value="${p.id}" class="participant-checkbox w-4 h-4 text-blue-600 rounded">
-                    <span>${p.name}</span>
-                `;
-                participantsDiv.appendChild(label);
-            });
-
-            // Update People Management List
-            const modalPeopleList = document.getElementById('modal-people-list');
-            modalPeopleList.innerHTML = '';
-            appData.people.forEach(p => {
-                const div = document.createElement('div');
-                div.className = 'flex justify-between items-center p-2 bg-gray-50 rounded-lg';
-                div.innerHTML = `
-                    <span>${p.name}</span>
-                    <button onclick="removePerson('${p.id}')" class="text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                `;
-                modalPeopleList.appendChild(div);
-            });
-            lucide.createIcons();
-        }
-
-        // --- Utility ---
-        
-        function toggleView(view) {
-            if (view === 'people') openModal('people-modal');
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            updateModalSelects();
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-
-        function selectAllParticipants(check) {
-            document.querySelectorAll('.participant-checkbox').forEach(cb => cb.checked = check);
-        }
-
-        // Initialize App
-        window.onload = loadData;
-
-    </script>
-
-    <!-- PWA Registration Script -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                // Inline service worker registration for static pages
-                const blob = new Blob([`
-                    self.addEventListener('install', (e) => {
-                        e.waitUntil(caches.open('v1').then((cache) => cache.addAll(['./'])));
-                    });
-                    self.addEventListener('fetch', (e) => {
-                        e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
-                    });
-                `], { type: 'application/javascript' });
-                const workerUrl = URL.createObjectURL(blob);
-                navigator.serviceWorker.register(workerUrl).catch(err => console.log('SW failed', err));
-            });
-        }
+        document.getElementById('date-display').innerText = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        updateUI();
     </script>
 </body>
 </html>
